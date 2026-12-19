@@ -1,0 +1,85 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "configure（配置工程）",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "生成 build/Debug 构建文件（CMakeCache 丢失或删过 build 目录后跑这个）"
+    },
+    {
+      "label": "build（编译）",
+      "type": "shell",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "build/Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": "build",
+      "detail": "Ninja 增量编译 -> build/Debug/Music-v0.1.elf"
+    },
+    {
+      "label": "flash（烧录）",
+      "type": "shell",
+      "command": "C:/ST/STM32CubeCLT_1.18.0/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe",
+      "args": [
+        "-c",
+        "port=SWD",
+        "-d",
+        "build/Debug/Music-v0.1.elf",
+        "-rst"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "ST-Link(SWD) 烧录 ELF，完成后自动复位运行。-rst=烧完立即运行"
+    },
+    {
+      "label": "build + flash（一键编译烧录）",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "configure（配置工程）",
+        "build（编译）",
+        "flash（烧录）"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "默认构建任务：先配置（缓存丢了也能自愈）-> 编译 -> 烧录并运行。Ctrl+Shift+B 直接触发"
+    },
+    {
+      "label": "erase-chip（全片擦除，救砖用）",
+      "type": "shell",
+      "command": "C:/ST/STM32CubeCLT_1.18.0/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe",
+      "args": [
+        "-c",
+        "port=SWD",
+        "mode=UR",
+        "-e",
+        "all"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "under-reset 模式全片擦除：读保护/下载失败/程序跑飞时用。会抹掉现有程序！"
+    }
+  ]
+}
